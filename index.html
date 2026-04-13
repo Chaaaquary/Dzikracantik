@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Kedudukan Bidang Proyeksi – Interaktif</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+
+  <style>
+  /* ============================================================
+     BIDANG PROYEKSI – CSS
+     Desain modern dengan tone biru/abu-abu dan CSS 3D transforms
+     ============================================================ */
+
+  /* ── RESET & VARIABEL ────────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --blue-dark:   #0f2a4a;
+    --blue-main:   #1a5fa8;
+    --blue-mid:    #2d7dd2;
+    --blue-light:  #a8d4f5;
+    --blue-pale:   #e8f4fd;
+    --teal:        #0ea5e9;
+    --accent:      #f59e0b;
+    --gray-900:    #111827;
+    --gray-700:    #374151;
+    --gray-500:    #6b7280;
+    --gray-300:    #d1d5db;
+    --gray-100:    #f3f4f6;
+    --white:       #ffffff;
+
+    /* Warna bidang */
+    --plane-I:     rgba(239, 68,  68,  0.65);   /* merah */
+    --plane-II:    rgba(59,  130, 246, 0.55);   /* biru */
+    --plane-III:   rgba(34,  197, 94,  0.60);   /* hijau */
+
+    --border-plane-I:   #dc2626;
+    --border-plane-II:  #1d4ed8;
+    --border-plane-III: #16a34a;
+
+    --shadow-card: 0 4px 24px rgba(15, 42, 74, 0.10), 0 1px 4px rgba(15,42,74,0.06);
+    --radius-card: 18px;
+    --radius-btn:  10px;
+  }
+
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(160deg, #e8f4fd 0%, #f3f4f6 60%, #dbeafe 100%);
+    min-height: 100vh;
+    color: var(--gray-700);
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ──────────────────────────────────────────────── */
+  .site-header {
+    position: relative;
+    background: linear-gradient(135deg, var(--blue-dark) 0%, var(--blue-main) 60%, var(--blue-mid) 100%);
+    color: var(--white);
+    text-align: center;
+    padding: 4rem 2rem 3rem;
+    overflow: hidden;
+  }
+
+  .header-inner { position: relative; z-index: 2; }
+
+  .header-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    color: var(--blue-light);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0.35rem 1rem;
+    border-radius: 100px;
+    margin-bottom: 1rem;
+  }
+
+  .site-title {
+    font-size: clamp(1.8rem, 5vw, 3rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    margin-bottom: 0.75rem;
+    text-shadow: 0 2px 20px rgba(0,0,0,0.3);
+  }
+
+  .site-subtitle {
+    font-size: clamp(0.85rem, 2vw, 1.05rem);
+    font-weight: 300;
+    color: var(--blue-light);
+    max-width: 560px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  /* Dekorasi grid header */
+  .header-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
+    background-size: 40px 40px;
+    z-index: 1;
+  }
+
+  /* ── STEP INDICATOR ──────────────────────────────────────── */
+  .steps-section {
+    padding: 2rem 1.5rem 0.5rem;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .steps-track {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    flex-wrap: nowrap;
+  }
+
+  .step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+  .step:hover { transform: translateY(-2px); }
+
+  .step-circle {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--gray-300);
+    color: var(--gray-500);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.95rem;
+    transition: all 0.35s cubic-bezier(.4,0,.2,1);
+    border: 3px solid transparent;
+  }
+
+  .step.active .step-circle,
+  .step.done .step-circle {
+    background: var(--blue-main);
+    color: var(--white);
+    border-color: var(--blue-light);
+    box-shadow: 0 0 0 4px rgba(45,125,210,0.2);
+  }
+
+  .step.done .step-circle { background: var(--teal); border-color: #bae6fd; }
+
+  .step-label {
+    font-size: 0.7rem;
+    font-weight: 500;
+    color: var(--gray-500);
+    text-align: center;
+    max-width: 80px;
+    line-height: 1.3;
+    transition: color 0.3s;
+  }
+  .step.active .step-label { color: var(--blue-main); font-weight: 600; }
+  .step.done .step-label   { color: var(--teal); }
+
+  .step-line {
+    flex: 1;
+    height: 2px;
+    background: var(--gray-300);
+    max-width: 80px;
+    margin-bottom: 24px;
+    transition: background 0.4s;
+  }
+  .step-line.done { background: var(--blue-main); }
+
+  /* ── GRID 4 CARD ─────────────────────────────────────────── */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 1.5rem;
+    max-width: 1400px;
+    margin: 2rem auto;
+    padding: 0 1.5rem;
+  }
+
+  /* ── CARD ────────────────────────────────────────────────── */
+  .card {
+    background: var(--white);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid rgba(168,212,245,0.4);
+    transition: box-shadow 0.3s, transform 0.3s;
+  }
+  .card:hover {
+    box-shadow: 0 8px 40px rgba(15,42,74,0.14);
+    transform: translateY(-3px);
+  }
+
+  .card-header {
+    padding: 1.5rem 1.5rem 1rem;
+    border-bottom: 1px solid var(--gray-100);
+  }
+
+  .card-tag {
+    display: inline-block;
+    background: var(--blue-pale);
+    color: var(--blue-main);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.25rem 0.75rem;
+    border-radius: 100px;
+    margin-bottom: 0.6rem;
+  }
+
+  .card-title {
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--blue-dark);
+    margin-bottom: 0.4rem;
+    line-height: 1.3;
+  }
+  .card-title .dim { color: var(--gray-500); font-weight: 400; }
+
+  .card-desc {
+    font-size: 0.82rem;
+    color: var(--gray-500);
+    line-height: 1.6;
+  }
+
+  /* ── SCENE 3D ────────────────────────────────────────────── */
+  .scene-wrapper {
+    flex: 1;
+    background: linear-gradient(145deg, #0f2a4a 0%, #1a3a5c 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    min-height: 220px;
+    position: relative;
+  }
+
+  /* Override untuk scene 2D */
+  .scene-wrapper.flat {
+    background: linear-gradient(145deg, #e8f4fd 0%, #dbeafe 100%);
+  }
+
+  /* Kontainer perspektif 3D */
+  .scene {
+    width: 200px;
+    height: 200px;
+    position: relative;
+    transform-style: preserve-3d;
+    perspective: 600px;
+    /* Tilt default agar terlihat 3D */
+    transform: rotateX(-25deg) rotateY(20deg);
+  }
+
+  /* Label sumbu */
+  .axis-x, .axis-y, .axis-z {
+    position: absolute;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: rgba(255,255,255,0.7);
+    pointer-events: none;
+  }
+  .axis-x { right: -16px; top: 50%; transform: translateY(-50%); }
+  .axis-y { left: 50%; top: -16px; transform: translateX(-50%); }
+  .axis-z { left: -16px; bottom: -16px; }
+
+  /* ── BIDANG PLANE ────────────────────────────────────────── */
+  .plane {
+    position: absolute;
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: default;
+    transition: box-shadow 0.2s;
+  }
+  .plane:hover { box-shadow: 0 0 20px rgba(255,255,255,0.25); }
+
+  .plane-label {
+    font-size: 0.65rem;
+    font-weight: 600;
+    color: rgba(255,255,255,0.9);
+    text-shadow: 0 1px 4px rgba(0,0,0,0.5);
+    pointer-events: none;
+    letter-spacing: 0.04em;
+  }
+
+  .plane-angle {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--accent);
+    text-shadow: 0 1px 4px rgba(0,0,0,0.4);
+    pointer-events: none;
+  }
+
+  /* --- Bidang I (Frontal – merah, tegak lurus sumbu Z) --- */
+  .plane-I {
+    width: 120px;
+    height: 120px;
+    background: var(--plane-I);
+    border: 2px solid var(--border-plane-I);
+    top: 40px;
+    left: 40px;
+    transform: rotateY(0deg);
+    transform-style: preserve-3d;
+  }
+
+  /* --- Bidang II (Horizontal – biru, rebah datar) --- */
+  .plane-II {
+    width: 120px;
+    height: 120px;
+    background: var(--plane-II);
+    border: 2px solid var(--border-plane-II);
+    top: 40px;
+    left: 40px;
+    transform: rotateX(90deg) translateZ(-60px);
+    transform-style: preserve-3d;
+  }
+
+  /* --- Bidang III awal (profil – hijau, tegak lurus sumbu X) --- */
+  .plane-III-init {
+    width: 120px;
+    height: 120px;
+    background: var(--plane-III);
+    border: 2px solid var(--border-plane-III);
+    top: 40px;
+    left: 40px;
+    transform: rotateY(-90deg) translateZ(-60px);
+    transform-style: preserve-3d;
+  }
+
+  /* --- Bidang III interaktif (di scene rotasi) --- */
+  .plane-III {
+    width: 120px;
+    height: 120px;
+    background: var(--plane-III);
+    border: 2px solid var(--border-plane-III);
+    top: 40px;
+    left: 40px;
+    transform-style: preserve-3d;
+    cursor: grab;
+    transition: box-shadow 0.2s;
+    user-select: none;
+  }
+  .plane-III:active { cursor: grabbing; }
+  .plane-III.dragging {
+    box-shadow: 0 0 24px rgba(34,197,94,0.7);
+  }
+
+  /* --- Bidang I & III di scene rebahan --- */
+  .plane-I-rebah {
+    width: 120px;
+    height: 120px;
+    background: var(--plane-I);
+    border: 2px solid var(--border-plane-I);
+    top: 40px;
+    left: 40px;
+    transform-style: preserve-3d;
+    transform-origin: bottom center;
+  }
+
+  .plane-III-rebah {
+    width: 120px;
+    height: 120px;
+    background: var(--plane-III);
+    border: 2px solid var(--border-plane-III);
+    top: 40px;
+    left: 40px;
+    transform-style: preserve-3d;
+    transform-origin: bottom center;
+    opacity: 0.85;
+  }
+
+  /* ── KONTROL ─────────────────────────────────────────────── */
+  .controls {
+    padding: 1.25rem 1.5rem 1.5rem;
+    background: var(--gray-100);
+    border-top: 1px solid var(--gray-300);
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .ctrl-label {
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--gray-700);
+  }
+  .ctrl-label strong {
+    color: var(--blue-main);
+    font-family: 'Space Mono', monospace;
+  }
+
+  /* Slider */
+  .slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 100px;
+    background: linear-gradient(to right, var(--blue-main) 0%, var(--blue-light) 100%);
+    outline: none;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .slider:hover { opacity: 0.92; }
+  .slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--white);
+    border: 3px solid var(--blue-main);
+    box-shadow: 0 2px 8px rgba(26,95,168,0.3);
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+  .slider::-webkit-slider-thumb:hover { transform: scale(1.15); }
+  .slider::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--white);
+    border: 3px solid var(--blue-main);
+    cursor: pointer;
+  }
+
+  /* Tombol */
+  .btn-row {
+    display: flex;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 0.55rem 1.2rem;
+    border-radius: var(--radius-btn);
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(.4,0,.2,1);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    letter-spacing: 0.01em;
+  }
+  .btn:active { transform: scale(0.96); }
+
+  .btn-primary {
+    background: var(--blue-main);
+    color: var(--white);
+    box-shadow: 0 2px 10px rgba(26,95,168,0.3);
+  }
+  .btn-primary:hover { background: var(--blue-dark); box-shadow: 0 4px 16px rgba(26,95,168,0.4); }
+
+  .btn-secondary {
+    background: var(--white);
+    color: var(--blue-main);
+    border: 2px solid var(--blue-light);
+  }
+  .btn-secondary:hover { background: var(--blue-pale); }
+
+  .btn-accent {
+    background: var(--accent);
+    color: var(--white);
+    box-shadow: 0 2px 10px rgba(245,158,11,0.35);
+  }
+  .btn-accent:hover { background: #d97706; }
+
+  .btn-lg { padding: 0.75rem 2rem; font-size: 0.95rem; }
+
+  .hint {
+    font-size: 0.73rem;
+    color: var(--gray-500);
+    font-style: italic;
+    line-height: 1.5;
+  }
+
+  /* ── CARD FOOTER ─────────────────────────────────────────── */
+  .card-footer {
+    padding: 0.75rem 1.5rem;
+    background: var(--gray-100);
+    border-top: 1px solid var(--gray-300);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.73rem;
+    color: var(--gray-500);
+    font-weight: 500;
+    flex-wrap: wrap;
+  }
+
+  .info-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+  .dot-I   { background: #ef4444; }
+  .dot-II  { background: #3b82f6; }
+  .dot-III { background: #22c55e; }
+
+  /* ── PROYEKSI 2D (CARD 4) ────────────────────────────────── */
+  .projection-2d {
+    position: relative;
+    width: 260px;
+    height: 220px;
+  }
+
+  /* Sumbu proyeksi 2D */
+  .proj-axis-h {
+    position: absolute;
+    top: 50%; left: 0; right: 0;
+    height: 2px;
+    background: var(--gray-500);
+  }
+  .proj-axis-v {
+    position: absolute;
+    left: 50%; top: 0; bottom: 0;
+    width: 2px;
+    background: var(--gray-500);
+  }
+  .proj-label-x {
+    position: absolute;
+    right: 4px; top: calc(50% - 18px);
+    font-size: 0.7rem; font-weight: 700; color: var(--gray-500);
+    font-family: 'Space Mono', monospace;
+  }
+  .proj-label-y {
+    position: absolute;
+    left: calc(50% + 6px); top: 2px;
+    font-size: 0.7rem; font-weight: 700; color: var(--gray-500);
+    font-family: 'Space Mono', monospace;
+  }
+
+  /* Bidang-bidang 2D */
+  .proj-plane {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-align: center;
+    line-height: 1.3;
+    opacity: 0;
+    transform: scale(0.7);
+    transition: all 0.6s cubic-bezier(.4,0,.2,1);
+  }
+  .proj-plane.visible {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .proj-I {
+    width: 100px; height: 88px;
+    top: 8px; left: 20px;
+    background: rgba(239,68,68,0.25);
+    border: 2px solid #ef4444;
+    color: #991b1b;
+  }
+  .proj-II {
+    width: 100px; height: 88px;
+    bottom: 8px; left: 20px;
+    background: rgba(59,130,246,0.25);
+    border: 2px solid #3b82f6;
+    color: #1e40af;
+  }
+  .proj-III {
+    width: 100px; height: 88px;
+    top: 8px; right: 20px;
+    background: rgba(34,197,94,0.25);
+    border: 2px solid #22c55e;
+    color: #15803d;
+  }
+
+  /* Tombol di dalam card 4 */
+  .final-toggle {
+    position: absolute;
+    bottom: -40px;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+
+  /* ── KONTROL GLOBAL ──────────────────────────────────────── */
+  .global-controls {
+    max-width: 760px;
+    margin: 1rem auto 2rem;
+    padding: 0 1.5rem;
+  }
+
+  .global-inner {
+    background: var(--blue-dark);
+    color: var(--white);
+    border-radius: var(--radius-card);
+    padding: 2rem 2.5rem;
+    box-shadow: 0 8px 32px rgba(15,42,74,0.25);
+  }
+
+  .global-inner h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    letter-spacing: -0.01em;
+  }
+
+  .global-inner p {
+    font-size: 0.82rem;
+    color: var(--blue-light);
+    margin-bottom: 1.25rem;
+    line-height: 1.6;
+  }
+
+  .global-inner .ctrl-label { color: var(--blue-light); }
+  .global-inner .ctrl-label strong { color: var(--accent); }
+
+  /* Slider global override */
+  .slider-global {
+    background: linear-gradient(to right, var(--teal) 0%, var(--blue-light) 100%);
+  }
+  .slider-global::-webkit-slider-thumb {
+    border-color: var(--teal);
+    box-shadow: 0 2px 8px rgba(14,165,233,0.5);
+  }
+
+  /* ── PENJELASAN ──────────────────────────────────────────── */
+  .explanation {
+    background: var(--white);
+    padding: 4rem 2rem;
+    border-top: 1px solid var(--gray-300);
+    margin-top: 1rem;
+  }
+
+  .explanation-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .expl-title {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--blue-dark);
+    margin-bottom: 2rem;
+    text-align: center;
+    letter-spacing: -0.02em;
+  }
+
+  .expl-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.25rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .expl-card {
+    background: var(--blue-pale);
+    border: 1px solid rgba(168,212,245,0.5);
+    border-radius: 14px;
+    padding: 1.5rem;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .expl-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(26,95,168,0.12);
+  }
+
+  .expl-icon { font-size: 2rem; margin-bottom: 0.75rem; }
+
+  .expl-card h3 {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--blue-dark);
+    margin-bottom: 0.5rem;
+  }
+
+  .expl-card p {
+    font-size: 0.8rem;
+    color: var(--gray-700);
+    line-height: 1.65;
+  }
+
+  .expl-theory {
+    background: linear-gradient(135deg, var(--blue-dark), var(--blue-main));
+    color: var(--white);
+    border-radius: 14px;
+    padding: 2rem 2.5rem;
+    line-height: 1.7;
+  }
+
+  .expl-theory h3 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+    color: var(--blue-light);
+  }
+  .expl-theory p, .expl-theory li {
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.88);
+  }
+  .expl-theory ul { margin: 0.75rem 0 0.75rem 1.5rem; }
+  .expl-theory li { margin-bottom: 0.35rem; }
+  .expl-theory strong { color: var(--blue-light); }
+
+  /* ── FOOTER ──────────────────────────────────────────────── */
+  .site-footer {
+    background: var(--gray-900);
+    color: var(--gray-500);
+    text-align: center;
+    padding: 1.5rem;
+    font-size: 0.75rem;
+  }
+
+  /* ── RESPONSIF ───────────────────────────────────────────── */
+  @media (max-width: 700px) {
+    .cards-grid { grid-template-columns: 1fr; }
+    .steps-track { gap: 0; }
+    .step-line { max-width: 40px; }
+    .step-label { font-size: 0.6rem; max-width: 60px; }
+    .global-inner { padding: 1.5rem; }
+    .expl-theory { padding: 1.5rem; }
+  }
+
+  /* ── ANIMASI HIGHLIGHT ───────────────────────────────────── */
+  @keyframes pulse-border {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(45,125,210,0.5); }
+    50%       { box-shadow: 0 0 0 8px rgba(45,125,210,0); }
+  }
+  .card.highlighted { animation: pulse-border 1.2s ease-in-out 3; }
+  </style>
+</head>
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-badge">Geometri Deskriptif</div>
+      <h1 class="site-title">Kedudukan Bidang Proyeksi</h1>
+      <p class="site-subtitle">Visualisasi interaktif transformasi bidang dari ruang 3D ke bidang 2D</p>
+    </div>
+    <div class="header-grid"></div>
+  </header>
+
+  <!-- ===== STEP INDICATOR ===== -->
+  <section class="steps-section">
+    <div class="steps-track">
+      <div class="step active" data-step="0">
+        <div class="step-circle"><span>1</span></div>
+        <div class="step-label">Keadaan Awal</div>
+      </div>
+      <div class="step-line"></div>
+      <div class="step" data-step="1">
+        <div class="step-circle"><span>2</span></div>
+        <div class="step-label">Rotasi Bidang III</div>
+      </div>
+      <div class="step-line"></div>
+      <div class="step" data-step="2">
+        <div class="step-circle"><span>3</span></div>
+        <div class="step-label">Merebahkan Bidang</div>
+      </div>
+      <div class="step-line"></div>
+      <div class="step" data-step="3">
+        <div class="step-circle"><span>4</span></div>
+        <div class="step-label">Keadaan Akhir</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== MAIN CONTENT – 4 CARDS ===== -->
+  <main class="cards-grid">
+
+    <!-- CARD 1: Keadaan Awal (3D) -->
+    <article class="card" id="card-awal">
+      <div class="card-header">
+        <span class="card-tag">Step 1</span>
+        <h2 class="card-title">Keadaan Awal <span class="dim">(3D)</span></h2>
+        <p class="card-desc">Tiga bidang proyeksi dalam sistem koordinat 3D: Bidang I (frontal), Bidang II (horizontal), dan Bidang III (profil).</p>
+      </div>
+      <div class="scene-wrapper">
+        <div class="scene" id="scene-awal">
+          <div class="axis-x">X</div>
+          <div class="axis-y">Y</div>
+          <div class="axis-z">Z</div>
+          <div class="plane plane-I" title="Bidang I (Frontal)">
+            <span class="plane-label">Bidang I</span>
+          </div>
+          <div class="plane plane-II" title="Bidang II (Horizontal)">
+            <span class="plane-label">Bidang II</span>
+          </div>
+          <div class="plane plane-III-init" title="Bidang III (Profil)">
+            <span class="plane-label">Bidang III</span>
+          </div>
+        </div>
+      </div>
+      <div class="card-footer static-info">
+        <span class="info-dot dot-I"></span>Bidang I: Frontal &nbsp;
+        <span class="info-dot dot-II"></span>Bidang II: Horizontal &nbsp;
+        <span class="info-dot dot-III"></span>Bidang III: Profil
+      </div>
+    </article>
+
+    <!-- CARD 2: Rotasi Bidang III -->
+    <article class="card" id="card-rotasi">
+      <div class="card-header">
+        <span class="card-tag">Step 2</span>
+        <h2 class="card-title">Rotasi Bidang III</h2>
+        <p class="card-desc">Bidang III diputar mengelilingi sumbu Y hingga sejajar dengan Bidang I. Gunakan slider atau tombol untuk mengontrol rotasi.</p>
+      </div>
+      <div class="scene-wrapper">
+        <div class="scene" id="scene-rotasi">
+          <div class="axis-x">X</div>
+          <div class="axis-y">Y</div>
+          <div class="axis-z">Z</div>
+          <div class="plane plane-I"><span class="plane-label">Bidang I</span></div>
+          <div class="plane plane-II"><span class="plane-label">Bidang II</span></div>
+          <div class="plane plane-III" id="plane3-rotasi" title="Bidang III – drag untuk memutar">
+            <span class="plane-label">Bidang III</span>
+            <span class="plane-angle" id="angle-display-rotasi">0°</span>
+          </div>
+        </div>
+      </div>
+      <div class="controls">
+        <label class="ctrl-label">Rotasi Bidang III: <strong id="lbl-rot">0°</strong></label>
+        <input type="range" id="slider-rotasi" class="slider" min="0" max="90" value="0" step="1"/>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="btn-putar">▶ Putar</button>
+          <button class="btn btn-secondary" id="btn-reset-rot">↺ Reset</button>
+        </div>
+        <p class="hint">💡 Klik &amp; drag bidang hijau untuk memutar secara langsung</p>
+      </div>
+    </article>
+
+    <!-- CARD 3: Merebahkan Bidang -->
+    <article class="card" id="card-rebah">
+      <div class="card-header">
+        <span class="card-tag">Step 3</span>
+        <h2 class="card-title">Merebahkan Bidang</h2>
+        <p class="card-desc">Setelah Bidang III sejajar Bidang I, kedua bidang ini direbahkan ke bidang horizontal (Bidang II). Kontrol sudut rebahan di sini.</p>
+      </div>
+      <div class="scene-wrapper">
+        <div class="scene" id="scene-rebah">
+          <div class="axis-x">X</div>
+          <div class="axis-y">Y</div>
+          <div class="axis-z">Z</div>
+          <div class="plane plane-II"><span class="plane-label">Bidang II</span></div>
+          <div class="plane plane-I-rebah" id="plane1-rebah">
+            <span class="plane-label">Bidang I</span>
+            <span class="plane-angle" id="angle-display-rebah">0°</span>
+          </div>
+          <div class="plane plane-III-rebah" id="plane3-rebah">
+            <span class="plane-label">Bidang III</span>
+          </div>
+        </div>
+      </div>
+      <div class="controls">
+        <label class="ctrl-label">Sudut Rebahan: <strong id="lbl-rebah">0°</strong></label>
+        <input type="range" id="slider-rebah" class="slider" min="0" max="90" value="0" step="1"/>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="btn-rebah">▼ Rebahkan</button>
+          <button class="btn btn-secondary" id="btn-reset-rebah">↺ Reset</button>
+        </div>
+        <p class="hint">💡 Slider mengontrol sudut rebahan bidang secara real-time</p>
+      </div>
+    </article>
+
+    <!-- CARD 4: Keadaan Akhir (2D) -->
+    <article class="card" id="card-akhir">
+      <div class="card-header">
+        <span class="card-tag">Step 4</span>
+        <h2 class="card-title">Keadaan Akhir <span class="dim">(2D)</span></h2>
+        <p class="card-desc">Semua bidang kini rebah sempurna pada satu bidang datar. Inilah tampak proyeksi 2D yang digunakan dalam gambar teknik.</p>
+      </div>
+      <div class="scene-wrapper flat">
+        <div class="projection-2d" id="proj-2d">
+          <div class="proj-axis-h"></div>
+          <div class="proj-axis-v"></div>
+          <div class="proj-label-x">X₁</div>
+          <div class="proj-label-y">Y₁</div>
+          <div class="proj-plane proj-I">
+            <span>Bidang I</span><br><small>Tampak Depan</small>
+          </div>
+          <div class="proj-plane proj-II">
+            <span>Bidang II</span><br><small>Tampak Atas</small>
+          </div>
+          <div class="proj-plane proj-III">
+            <span>Bidang III</span><br><small>Tampak Samping</small>
+          </div>
+          <div class="final-toggle">
+            <button class="btn btn-accent" id="btn-animfinal">✦ Tampilkan Proses</button>
+          </div>
+        </div>
+      </div>
+      <div class="card-footer static-info" style="justify-content:center; gap:1.5rem;">
+        <span class="info-dot dot-I"></span>Tampak Depan
+        <span class="info-dot dot-II"></span>Tampak Atas
+        <span class="info-dot dot-III"></span>Tampak Samping
+      </div>
+    </article>
+
+  </main>
+
+  <!-- ===== KONTROL GLOBAL ===== -->
+  <section class="global-controls">
+    <div class="global-inner">
+      <h3>🎮 Kontrol Global</h3>
+      <p>Gunakan slider di bawah untuk melihat keseluruhan proses transformasi dari Step 1 hingga Step 4 secara bersamaan.</p>
+      <label class="ctrl-label">Progress Transformasi: <strong id="lbl-global">0%</strong></label>
+      <input type="range" id="slider-global" class="slider slider-global" min="0" max="100" value="0" step="1"/>
+      <div class="btn-row" style="justify-content:center; margin-top:1rem;">
+        <button class="btn btn-primary btn-lg" id="btn-play-global">▶ Putar Semua</button>
+        <button class="btn btn-secondary btn-lg" id="btn-reset-global">↺ Reset Semua</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PENJELASAN ===== -->
+  <section class="explanation">
+    <div class="explanation-inner">
+      <h2 class="expl-title">📐 Cara Kerja Interaksi</h2>
+
+      <div class="expl-grid">
+        <div class="expl-card">
+          <div class="expl-icon">🎚️</div>
+          <h3>Slider Rotasi</h3>
+          <p>Slider pada Step 2 mengontrol sudut rotasi Bidang III terhadap sumbu Y. Nilai 0° = posisi awal tegak lurus, 90° = sejajar dengan Bidang I. Perubahan terjadi secara <em>real-time</em> tanpa jeda.</p>
+        </div>
+        <div class="expl-card">
+          <div class="expl-icon">🖱️</div>
+          <h3>Klik &amp; Drag</h3>
+          <p>Pada panel Step 2, Anda dapat klik dan tahan pada bidang hijau (Bidang III), lalu seret kursor secara horizontal untuk memutar bidang. Gerakan ke kanan = rotasi bertambah, ke kiri = berkurang.</p>
+        </div>
+        <div class="expl-card">
+          <div class="expl-icon">📐</div>
+          <h3>Slider Rebahan</h3>
+          <p>Slider pada Step 3 merebahkan Bidang I dan Bidang III ke posisi horizontal (Bidang II). Nilai 90° berarti bidang sepenuhnya rebah dan semua proyeksi berada di satu bidang datar.</p>
+        </div>
+        <div class="expl-card">
+          <div class="expl-icon">🌐</div>
+          <h3>Kontrol Global</h3>
+          <p>Slider global di bagian bawah menggerakkan semua tahapan sekaligus – memperlihatkan proses transformasi lengkap dari sistem 3D ke gambar proyeksi 2D dalam satu gerakan mulus.</p>
+        </div>
+        <div class="expl-card">
+          <div class="expl-icon">🔢</div>
+          <h3>Indikator Derajat</h3>
+          <p>Nilai sudut (0°–90°) ditampilkan secara langsung di atas bidang yang sedang dimanipulasi dan juga pada label slider. Ini membantu memahami hubungan antara sudut dan posisi bidang.</p>
+        </div>
+        <div class="expl-card">
+          <div class="expl-icon">📊</div>
+          <h3>Step Indicator</h3>
+          <p>Indikator langkah di bagian atas halaman menunjukkan tahap mana yang sedang aktif (ditandai warna biru). Klik step indicator untuk langsung melompat ke tahapan tersebut.</p>
+        </div>
+      </div>
+
+      <div class="expl-theory">
+        <h3>📚 Teori Singkat: Bidang Proyeksi</h3>
+        <p>Dalam <strong>Geometri Deskriptif</strong>, sebuah benda 3D digambarkan ke atas bidang 2D melalui proses <em>proyeksi ortogonal</em>. Sistem proyeksi standar menggunakan tiga bidang:</p>
+        <ul>
+          <li><strong>Bidang I (Frontal/V)</strong> – Tegak lurus sumbu Z, menampilkan tampak depan.</li>
+          <li><strong>Bidang II (Horizontal/H)</strong> – Tegak lurus sumbu Y, menampilkan tampak atas.</li>
+          <li><strong>Bidang III (Profil/W)</strong> – Tegak lurus sumbu X, menampilkan tampak samping.</li>
+        </ul>
+        <p>Proses transformasi: <strong>(1)</strong> Atur ketiga bidang di ruang 3D → <strong>(2)</strong> Putar Bidang III 90° ke belakang agar sejajar Bidang I → <strong>(3)</strong> Rebahkan Bidang I+III ke bawah (sejajar Bidang II) → <strong>(4)</strong> Semua bidang kini dalam satu bidang datar 2D.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <p>Dibuat untuk keperluan edukasi Geometri Deskriptif &amp; Gambar Teknik &nbsp;·&nbsp; Pure HTML / CSS / JS</p>
+  </footer>
+
+  <script>
+  /* ============================================================
+     BIDANG PROYEKSI – JavaScript
+     Kontrol interaktif: slider, tombol, klik & drag
+     ============================================================ */
+
+  // ─────────────────────────────────────────────────────────────
+  // 1. REFERENSI ELEMEN DOM
+  // ─────────────────────────────────────────────────────────────
+
+  const sliderRotasi      = document.getElementById('slider-rotasi');
+  const lblRot            = document.getElementById('lbl-rot');
+  const angleDisplayRot   = document.getElementById('angle-display-rotasi');
+
+  const sliderRebah       = document.getElementById('slider-rebah');
+  const lblRebah          = document.getElementById('lbl-rebah');
+  const angleDisplayRebah = document.getElementById('angle-display-rebah');
+
+  const btnPutar          = document.getElementById('btn-putar');
+  const btnResetRot       = document.getElementById('btn-reset-rot');
+
+  const btnRebah          = document.getElementById('btn-rebah');
+  const btnResetRebah     = document.getElementById('btn-reset-rebah');
+
+  const sliderGlobal      = document.getElementById('slider-global');
+  const lblGlobal         = document.getElementById('lbl-global');
+  const btnPlayGlobal     = document.getElementById('btn-play-global');
+  const btnResetGlobal    = document.getElementById('btn-reset-global');
+
+  const plane3Rotasi      = document.getElementById('plane3-rotasi');
+  const plane1Rebah       = document.getElementById('plane1-rebah');
+  const plane3Rebah       = document.getElementById('plane3-rebah');
+
+  const stepEls           = document.querySelectorAll('.step');
+  const stepLines         = document.querySelectorAll('.step-line');
+
+  const projPlanes        = document.querySelectorAll('.proj-plane');
+  const btnAnimFinal      = document.getElementById('btn-animfinal');
+
+  // ─────────────────────────────────────────────────────────────
+  // 2. STATE APLIKASI
+  // ─────────────────────────────────────────────────────────────
+
+  let rotasiAngle    = 0;      // Sudut rotasi Bidang III (0–90)
+  let rebahAngle     = 0;      // Sudut rebahan (0–90)
+
+  let putar2DInterval  = null;
+  let rebahInterval    = null;
+  let globalInterval   = null;
+  let isPlayingGlobal  = false;
+
+  // State klik & drag
+  let isDragging     = false;
+  let dragStartX     = 0;
+  let dragStartAngle = 0;
+
+  // ─────────────────────────────────────────────────────────────
+  // 3. FUNGSI UTAMA: TERAPKAN ROTASI
+  // ─────────────────────────────────────────────────────────────
+
+  /**
+   * Terapkan sudut rotasi Bidang III pada Card 2.
+   * Bidang III: posisi awal rotateY(-90deg) → posisi akhir rotateY(0deg)
+   * @param {number} angle - sudut 0–90
+   */
+  function applyRotasi(angle) {
+    angle = Math.max(0, Math.min(90, angle));
+    rotasiAngle = angle;
+
+    const rotY = -90 + angle;   // -90° → 0°
+    plane3Rotasi.style.transform = `rotateY(${rotY}deg) translateZ(-60px)`;
+
+    sliderRotasi.value          = angle;
+    lblRot.textContent          = angle + '°';
+    angleDisplayRot.textContent = angle + '°';
+
+    updateStepIndicator(angle, rebahAngle);
+  }
+
+  /**
+   * Terapkan sudut rebahan Bidang I & III pada Card 3.
+   * 0° = tegak, 90° = rebah sempurna
+   * @param {number} angle - sudut 0–90
+   */
+  function applyRebah(angle) {
+    angle = Math.max(0, Math.min(90, angle));
+    rebahAngle = angle;
+
+    plane1Rebah.style.transform =
+      `rotateX(${angle}deg) translateZ(-60px)`;
+    plane3Rebah.style.transform =
+      `rotateX(${angle}deg) translateZ(-60px) translateX(10px)`;
+
+    sliderRebah.value              = angle;
+    lblRebah.textContent           = angle + '°';
+    angleDisplayRebah.textContent  = angle + '°';
+
+    updateStepIndicator(rotasiAngle, angle);
+
+    if (angle >= 85) showProjection2D();
+    else             hideProjection2D();
+  }
+
+  // ─────────────────────────────────────────────────────────────
+  // 4. STEP INDICATOR
+  // ─────────────────────────────────────────────────────────────
+
+  function updateStepIndicator(rot, rebah) {
+    const steps = [...stepEls];
+
+    steps.forEach(s => s.classList.remove('active', 'done'));
+    stepLines.forEach(l => l.classList.remove('done'));
+
+    if (rot === 0 && rebah === 0) {
+      steps[0].classList.add('active');
+    } else if (rot > 0 && rebah === 0) {
+      steps[0].classList.add('done');
+      stepLines[0].classList.add('done');
+      steps[1].classList.add('active');
+    } else if (rot >= 90 && rebah > 0 && rebah < 85) {
+      steps[0].classList.add('done');
+      steps[1].classList.add('done');
+      stepLines[0].classList.add('done');
+      stepLines[1].classList.add('done');
+      steps[2].classList.add('active');
+    } else if (rebah >= 85) {
+      steps[0].classList.add('done');
+      steps[1].classList.add('done');
+      steps[2].classList.add('done');
+      stepLines[0].classList.add('done');
+      stepLines[1].classList.add('done');
+      stepLines[2].classList.add('done');
+      steps[3].classList.add('active');
+    } else if (rot > 0) {
+      steps[0].classList.add('done');
+      stepLines[0].classList.add('done');
+      steps[1].classList.add('active');
+    }
+  }
+
+  // ─────────────────────────────────────────────────────────────
+  // 5. PROYEKSI 2D (CARD 4)
+  // ─────────────────────────────────────────────────────────────
+
+  function showProjection2D() {
+    projPlanes.forEach((el, i) => {
+      setTimeout(() => el.classList.add('visible'), i * 180);
+    });
+  }
+
+  function hideProjection2D() {
+    projPlanes.forEach(el => el.classList.remove('visible'));
+  }
+
+  // ─────────────────────────────────────────────────────────────
+  // 6. EVENT LISTENER – SLIDER
+  // ─────────────────────────────────────────────────────────────
+
+  sliderRotasi.addEventListener('input', () => {
+    applyRotasi(parseInt(sliderRotasi.value));
+  });
+
+  sliderRebah.addEventListener('input', () => {
+    applyRebah(parseInt(sliderRebah.value));
+  });
+
+  // ─────────────────────────────────────────────────────────────
+  // 7. TOMBOL ROTASI
+  // ─────────────────────────────────────────────────────────────
+
+  btnPutar.addEventListener('click', () => {
+    if (rotasiAngle >= 90) { applyRotasi(0); return; }
+    if (putar2DInterval) clearInterval(putar2DInterval);
+
+    btnPutar.textContent = '⏸ Berhenti';
+    btnPutar.style.background = '#dc2626';
+
+    putar2DInterval = setInterval(() => {
+      if (rotasiAngle >= 90) {
+        clearInterval(putar2DInterval);
+        putar2DInterval = null;
+        btnPutar.textContent = '▶ Putar';
+        btnPutar.style.background = '';
+      } else {
+        applyRotasi(rotasiAngle + 1);
+      }
+    }, 20);
+  });
+
+  btnResetRot.addEventListener('click', () => {
+    if (putar2DInterval) { clearInterval(putar2DInterval); putar2DInterval = null; }
+    btnPutar.textContent = '▶ Putar';
+    btnPutar.style.background = '';
+    applyRotasi(0);
+  });
+
+  // ─────────────────────────────────────────────────────────────
+  // 8. TOMBOL REBAHAN
+  // ─────────────────────────────────────────────────────────────
+
+  btnRebah.addEventListener('click', () => {
+    if (rebahAngle >= 90) { applyRebah(0); return; }
+    if (rebahInterval) clearInterval(rebahInterval);
+
+    btnRebah.textContent = '⏸ Berhenti';
+    btnRebah.style.background = '#dc2626';
+
+    rebahInterval = setInterval(() => {
+      if (rebahAngle >= 90) {
+        clearInterval(rebahInterval);
+        rebahInterval = null;
+        btnRebah.textContent = '▼ Rebahkan';
+        btnRebah.style.background = '';
+      } else {
+        applyRebah(rebahAngle + 1);
+      }
+    }, 20);
+  });
+
+  btnResetRebah.addEventListener('click', () => {
+    if (rebahInterval) { clearInterval(rebahInterval); rebahInterval = null; }
+    btnRebah.textContent = '▼ Rebahkan';
+    btnRebah.style.background = '';
+    applyRebah(0);
+  });
+
+  // ─────────────────────────────────────────────────────────────
+  // 9. KLIK & DRAG – BIDANG III (CARD 2)
+  // ─────────────────────────────────────────────────────────────
+
+  // Setiap 2px pergerakan horizontal = 1 derajat rotasi
+
+  plane3Rotasi.addEventListener('mousedown', (e) => {
+    isDragging     = true;
+    dragStartX     = e.clientX;
+    dragStartAngle = rotasiAngle;
+    plane3Rotasi.classList.add('dragging');
+    e.preventDefault();
+  });
+
+  document.addEventListener('mousemove', (e) => {
+    if (!isDragging) return;
+    const dx = e.clientX - dragStartX;
+    applyRotasi(dragStartAngle + Math.round(dx / 2));
+  });
+
+  document.addEventListener('mouseup', () => {
+    if (!isDragging) return;
+    isDragging = false;
+    plane3Rotasi.classList.remove('dragging');
+  });
+
+  // Touch support
+  plane3Rotasi.addEventListener('touchstart', (e) => {
+    isDragging     = true;
+    dragStartX     = e.touches[0].clientX;
+    dragStartAngle = rotasiAngle;
+    plane3Rotasi.classList.add('dragging');
+  }, { passive: true });
+
+  document.addEventListener('touchmove', (e) => {
+    if (!isDragging) return;
+    const dx = e.touches[0].clientX - dragStartX;
+    applyRotasi(dragStartAngle + Math.round(dx / 2));
+  }, { passive: true });
+
+  document.addEventListener('touchend', () => {
+    isDragging = false;
+    plane3Rotasi.classList.remove('dragging');
+  });
+
+  // ─────────────────────────────────────────────────────────────
+  // 10. KONTROL GLOBAL
+  // ─────────────────────────────────────────────────────────────
+
+  // 0–50%  → rotasi (0–90°)
+  // 50–100% → rebahan (0–90°)
+
+  sliderGlobal.addEventListener('input', () => {
+    const val = parseInt(sliderGlobal.value);
+    lblGlobal.textContent = val + '%';
+
+    if (val <= 50) {
+      applyRotasi(Math.round((val / 50) * 90));
+      applyRebah(0);
+    } else {
+      applyRotasi(90);
+      applyRebah(Math.round(((val - 50) / 50) * 90));
+    }
+  });
+
+  btnPlayGlobal.addEventListener('click', () => {
+    if (isPlayingGlobal) {
+      clearInterval(globalInterval);
+      globalInterval  = null;
+      isPlayingGlobal = false;
+      btnPlayGlobal.textContent = '▶ Putar Semua';
+      btnPlayGlobal.style.background = '';
+      return;
+    }
+
+    if (parseInt(sliderGlobal.value) >= 100) {
+      sliderGlobal.value = 0;
+      applyRotasi(0);
+      applyRebah(0);
+    }
+
+    isPlayingGlobal = true;
+    btnPlayGlobal.textContent = '⏸ Pause';
+    btnPlayGlobal.style.background = '#dc2626';
+
+    globalInterval = setInterval(() => {
+      let val = parseInt(sliderGlobal.value) + 1;
+      if (val > 100) {
+        clearInterval(globalInterval);
+        globalInterval  = null;
+        isPlayingGlobal = false;
+        btnPlayGlobal.textContent = '▶ Putar Semua';
+        btnPlayGlobal.style.background = '';
+        return;
+      }
+      sliderGlobal.value    = val;
+      lblGlobal.textContent = val + '%';
+
+      if (val <= 50) {
+        applyRotasi(Math.round((val / 50) * 90));
+        applyRebah(0);
+      } else {
+        applyRotasi(90);
+        applyRebah(Math.round(((val - 50) / 50) * 90));
+      }
+    }, 30);
+  });
+
+  btnResetGlobal.addEventListener('click', () => {
+    if (globalInterval)  { clearInterval(globalInterval);  globalInterval  = null; }
+    if (putar2DInterval) { clearInterval(putar2DInterval); putar2DInterval = null; }
+    if (rebahInterval)   { clearInterval(rebahInterval);   rebahInterval   = null; }
+
+    isPlayingGlobal = false;
+    btnPlayGlobal.textContent = '▶ Putar Semua';
+    btnPlayGlobal.style.background = '';
+    btnPutar.textContent = '▶ Putar';
+    btnPutar.style.background = '';
+    btnRebah.textContent = '▼ Rebahkan';
+    btnRebah.style.background = '';
+
+    sliderGlobal.value    = 0;
+    lblGlobal.textContent = '0%';
+    applyRotasi(0);
+    applyRebah(0);
+  });
+
+  // ─────────────────────────────────────────────────────────────
+  // 11. STEP INDICATOR – KLIK UNTUK LOMPAT
+  // ─────────────────────────────────────────────────────────────
+
+  stepEls.forEach((el, idx) => {
+    el.addEventListener('click', () => {
+      switch (idx) {
+        case 0:
+          applyRotasi(0); applyRebah(0);
+          sliderGlobal.value = 0; lblGlobal.textContent = '0%';
+          break;
+        case 1:
+          applyRotasi(45); applyRebah(0);
+          sliderGlobal.value = 25; lblGlobal.textContent = '25%';
+          break;
+        case 2:
+          applyRotasi(90); applyRebah(45);
+          sliderGlobal.value = 75; lblGlobal.textContent = '75%';
+          break;
+        case 3:
+          applyRotasi(90); applyRebah(90);
+          sliderGlobal.value = 100; lblGlobal.textContent = '100%';
+          break;
+      }
+
+      const cards = ['card-awal','card-rotasi','card-rebah','card-akhir'];
+      const targetCard = document.getElementById(cards[idx]);
+      targetCard.classList.add('highlighted');
+      setTimeout(() => targetCard.classList.remove('highlighted'), 4000);
+      targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  });
+
+  // ─────────────────────────────────────────────────────────────
+  // 12. TOMBOL "TAMPILKAN PROSES" (CARD 4)
+  // ─────────────────────────────────────────────────────────────
+
+  let finalAnimDone = false;
+
+  btnAnimFinal.addEventListener('click', () => {
+    if (!finalAnimDone) {
+      sliderGlobal.value = 0;
+      applyRotasi(0);
+      applyRebah(0);
+
+      setTimeout(() => btnPlayGlobal.click(), 300);
+
+      btnAnimFinal.textContent = '✦ Proses Berjalan…';
+      btnAnimFinal.disabled    = true;
+
+      setTimeout(() => {
+        btnAnimFinal.textContent = '↺ Ulang Proses';
+        btnAnimFinal.disabled    = false;
+        finalAnimDone            = true;
+      }, 3500);
+    } else {
+      finalAnimDone            = false;
+      btnAnimFinal.textContent = '✦ Tampilkan Proses';
+      applyRotasi(0);
+      applyRebah(0);
+      sliderGlobal.value    = 0;1
+      lblGlobal.textContent = '0%';
+    }
+  });
+
+  // ─────────────────────────────────────────────────────────────
+  // 13. INISIALISASI
+  // ─────────────────────────────────────────────────────────────
+
+  applyRotasi(0);
+  applyRebah(0);
+  stepEls[0].classList.add('active');
+
+  console.log('✅ Bidang Proyeksi – siap digunakan!');
+  </script>
+
+</body>
+</html>
